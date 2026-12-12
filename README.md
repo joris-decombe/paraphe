@@ -88,6 +88,7 @@ Drop a PDF on the window, or press **Ctrl+O** (⌘O on macOS).
 | Fill an amount | Type it any way (`1234,5`, `1,234.50`). Fields the form marks as amounts or percentages are rewritten in your region's style, e.g. `1 234,50 €` |
 | Sign | **Sign**: draw, type or import a photo of your signature, then click where it goes. Signatures are kept in this browser for next time |
 | Paraphe | The **Initial** button (a page with a squiggle): draw, type or import your initials once, then put them on every page, every page but the last, or one page. Each one can be moved or deleted on its own, and the whole batch is one **Ctrl+Z** |
+| Reorder, remove or combine pages | **Pages** (the grid button, or ⋯ > Pages in reading view) shows every page. Drag pages to reorder them (Ctrl- or Shift-click to move several), remove them with **Del** or their ✕, and **Add PDFs** to bring in pages from other files. **Done** or **Combine** opens the result, ready to fill, sign and save. Dropping several PDFs at once, or **or combine several PDFs** on the start screen, starts here. Keyboard: arrows to pick, **Alt**+arrows to move, **Ctrl+Z** to undo, **Ctrl+Enter** to finish |
 | Move or resize | Drag an item, or its corner handle. Arrow keys nudge |
 | Undo / delete | **Ctrl+Z** / **Del** |
 | Save | **Ctrl+S** (⌘S on macOS) writes a copy named `… (signed).pdf`, in your region's language (`… (signé).pdf`) |
@@ -111,6 +112,10 @@ when you choose to update. Those requests carry your IP address and a generic
   and Stamp) with appearance streams, so every viewer shows and prints them.
   pdf.js writes them as an incremental update, which also works on
   password-protected and owner-encrypted PDFs (common for government forms).
+- Pages are combined by pdf.js too (`extractPages`), so form fields, links and
+  the outline come along. What you placed on the open PDF is written into it
+  first, so it stays but can no longer be moved. The result isn't
+  password-protected, even if a source was.
 - `build.mjs` bundles everything with esbuild into a single file, including
   pdf.js's standard fonts and image decoders, so nothing is fetched at runtime.
 
@@ -132,6 +137,7 @@ writes to `dist/` and the app packages include.
 ## Develop
 
 `src/app.js` (viewer, tools, saving), `src/signature.js` (signature dialog),
+`src/pages.js` (Pages: reorder and combine),
 `src/app.css`, `src/index.html`. `npm run build -- --test` also writes
 `dist/paraphe.test.html`, which may fetch fixtures from a local server.
 
