@@ -668,7 +668,7 @@ body.reading.has-doc .sidebar { padding-top: var(--top); box-sizing: border-box;
 .pages-grid:focus-visible { box-shadow: inset 0 0 0 2px var(--ink-ring); }
 .pg-card {
   position: relative; justify-self: center; align-self: start; width: 132px; display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 6px; margin: -6px; border-radius: var(--r-md); cursor: grab; touch-action: none;
+  padding: 6px; margin: -6px; border-radius: var(--r-md); cursor: grab; touch-action: pan-y; -webkit-touch-callout: none;
 }
 .pg-thumb {
   width: 132px; aspect-ratio: 1 / 1.414; background: #fff; box-shadow: var(--page-shadow); border-radius: 2px; overflow: hidden;
