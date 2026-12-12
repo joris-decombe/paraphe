@@ -56,6 +56,13 @@ export function initPages(opts) {
   dlg.addEventListener("keydown", onKey);
   const grid = $("#pagesGrid");
   grid.addEventListener("pointerdown", onPointerDown);
+  // Touch: a swipe scrolls the grid. Once a press has turned into a drag, keep the finger for it.
+  grid.addEventListener("touchmove", (e) => {
+    if (drag?.armed) e.preventDefault();
+  }, { passive: false });
+  grid.addEventListener("contextmenu", (e) => {
+    if (drag?.touch) e.preventDefault();
+  });
   grid.addEventListener("focus", () => {
     if (!focusKey && order.length) setFocus(order[0].key, false);
   });
@@ -470,6 +477,8 @@ function onKey(e) {
 // ---------------------------------------------------------------------------
 
 let drag = null;
+// On touch, a page is dragged after holding it this long; a quicker swipe scrolls.
+const HOLD_MS = 350;
 
 function onPointerDown(e) {
   if (e.button !== 0 || busy) return;
@@ -483,6 +492,22 @@ function onPointerDown(e) {
     e.preventDefault();
     selected = new Set([key]);
     removeSelected();
+    return;
+  }
+  if (e.pointerType === "touch") {
+    // Nothing is selected yet: this may be the start of a swipe. A tap selects on release.
+    drag = { key, x: e.clientX, y: e.clientY, started: false, keep: false, pointerId: e.pointerId, touch: true, armed: false };
+    drag.timer = setTimeout(() => {
+      if (!drag || drag.started) return;
+      drag.armed = true;
+      if (!selected.has(key)) selected = new Set([key]);
+      focusKey = key;
+      render();
+      for (const k of selected) cards.get(k)?.classList.add("lifted");
+    }, HOLD_MS);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", endDrag);
     return;
   }
   // A plain press on a selected page keeps the selection, so the group can be dragged.
@@ -502,7 +527,12 @@ function onPointerDown(e) {
 function onPointerMove(e) {
   if (!drag || e.pointerId !== drag.pointerId) return;
   if (!drag.started) {
-    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+    if (drag.touch && !drag.armed) {
+      if (moved > 10) endDrag(); // a swipe: let the grid scroll
+      return;
+    }
+    if (moved < 6) return;
     drag.started = true;
     if (!selected.has(drag.key)) selected = new Set([drag.key]);
     render();
@@ -575,6 +605,9 @@ function onPointerUp(e) {
   if (!drag || e.pointerId !== drag.pointerId) return;
   if (drag.started) {
     if (drag.to !== undefined) moveSelectedTo(drag.to);
+  } else if (drag.touch && !drag.armed) {
+    // A tap adds the page to the selection or takes it out, since there's no Ctrl to hold.
+    clickCard(drag.key, { ctrlKey: true });
   } else if (drag.keep) {
     clickCard(drag.key, e); // a plain click on a selected page selects only it
   }
@@ -583,6 +616,7 @@ function onPointerUp(e) {
 
 function endDrag() {
   clearInterval(scrollTimer);
+  clearTimeout(drag?.timer);
   window.removeEventListener("pointermove", onPointerMove);
   window.removeEventListener("pointerup", onPointerUp);
   window.removeEventListener("pointercancel", endDrag);
