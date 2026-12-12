@@ -633,7 +633,7 @@ body.has-tabs { --tab-h: 36px; }
 #moreWrap { display: none; }
 body.reading.has-doc #moreWrap { display: inline-flex; }
 
-/* Read / Fill & sign: always in view with a PDF open, so the mode is plain and one click away. */
+/* Read / Edit: always in view with a PDF open, so the mode is plain and one click away. */
 .mode-switch { display: none; align-items: center; gap: 2px; padding: 3px; margin-left: 6px; border-radius: 999px; background: var(--surface-2); flex: none; }
 body.has-doc .mode-switch { display: inline-flex; }
 .mode-switch button {

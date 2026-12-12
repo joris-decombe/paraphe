@@ -1417,7 +1417,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------------------------------------------------------------------------
 // Reading view: just the page. The bar floats over it and tucks away while you
-// scroll down; Fill & sign (Ctrl+E) brings back the full interface, and
+// scroll down; Edit (Ctrl+E) brings back the full interface, and
 // editing anything does the same.
 // ---------------------------------------------------------------------------
 
