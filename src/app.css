@@ -487,6 +487,12 @@ body:not(.has-doc) .toast { bottom: 24px; }
   .findbar { left: 8px; right: 8px; }
   .findbar input { width: auto; flex: 1; }
 }
+@media (max-width: 480px) {
+  /* Phones: the bar keeps only what fits. Pinch to zoom; reading view still has + and -. */
+  body:not(.reading.has-doc) .zoom { display: none; }
+  body:not(.reading.has-doc) .bar-center, body.reading.has-doc.dirty .bar-center, body.has-doc .brand { display: none; }
+  .bar-right .btn.primary { margin-left: 4px; }
+}
 
 /* ---------- printing shows only the rendered pages ---------- */
 
@@ -721,4 +727,8 @@ body.reading.has-doc .sidebar { padding-top: var(--top); box-sizing: border-box;
 .pages-note[hidden] { display: none; }
 .pages-help kbd { font: inherit; font-size: 11.5px; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); }
 .pages-actions { display: flex; gap: 8px; }
-@media (max-width: 720px) { .pages-help { display: none; } }
+@media (max-width: 720px) {
+  .pages-help { display: none; }
+  .pages-foot { grid-template-columns: minmax(0, 1fr) auto; padding-right: 14px; }
+  .pages-status { white-space: normal; line-height: 1.25; }
+}
