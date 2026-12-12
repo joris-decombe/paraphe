@@ -316,9 +316,23 @@ try {
         <button id="pagesRemove" type="button" class="tool" title="Remove the selected pages (Del)" aria-label="Remove the selected pages">
           <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
         </button>
+        <span class="pages-move" role="group" aria-label="Move the selected pages">
+          <button id="pagesToStart" type="button" class="tool" title="Move to the start" aria-label="Move to the start">
+            <svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-7 6 7 6"/></svg>
+          </button>
+          <button id="pagesEarlier" type="button" class="tool" title="Move earlier (Alt+←)" aria-label="Move earlier">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <button id="pagesLater" type="button" class="tool" title="Move later (Alt+→)" aria-label="Move later">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button id="pagesToEnd" type="button" class="tool" title="Move to the end" aria-label="Move to the end">
+            <svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l7 6-7 6"/></svg>
+          </button>
+        </span>
         <span id="pagesStatus" class="pages-status" aria-live="polite"></span>
       </div>
-      <p class="pages-help">Drag pages to reorder them. <kbd>Del</kbd> removes, <kbd>Alt</kbd>+arrows move.</p>
+      <p class="pages-help"><span class="drop-only">Drag pages to reorder them. <kbd>Del</kbd> removes, <kbd>Alt</kbd>+arrows move.</span><span class="touch-only">Tap pages to select them. Hold one to move it.</span></p>
       <p id="pagesNote" class="pages-note" hidden>What you placed on this PDF stays, but can't be moved afterwards.</p>
       <div class="pages-actions">
         <button id="pagesCancel" type="button" class="btn">Cancel</button>
