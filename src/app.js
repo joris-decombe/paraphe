@@ -1968,12 +1968,29 @@ $("#emptySettings").addEventListener("click", openSettings);
 
 const isWindowsApp = () => !!hostInfo.features?.includes("updates");
 
+/** The desktop app for this computer, offered in the browser's Settings: none on phones, tablets or Linux. */
+function desktopDownload() {
+  const ua = navigator.userAgent;
+  const platform = navigator.userAgentData?.platform || navigator.platform || "";
+  const releases = "https://github.com/joris-decombe/paraphe/releases/latest/download/";
+  if (/Android|iPhone|iPad|iPod/i.test(ua) || navigator.maxTouchPoints > 1 && /Mac/i.test(platform)) return null; // iPads say they're Macs
+  if (/Win/i.test(platform)) return { name: "Windows", href: releases + "Paraphe-win-x64.zip" };
+  if (/Mac/i.test(platform)) return { name: "Mac", href: releases + "Paraphe-macos.zip" };
+  return null;
+}
+
 function renderSettings() {
   renderAppearance();
   $("#tabsOn").checked = tabsOn;
   $("#readingOn").checked = readingPref;
   for (const el of document.querySelectorAll("#settingsDialog [data-host]")) el.hidden = !isWindowsApp();
-  for (const el of document.querySelectorAll("#settingsDialog [data-web]")) el.hidden = !!host;
+  const app = host ? null : desktopDownload();
+  for (const el of document.querySelectorAll("#settingsDialog [data-web]")) el.hidden = !app;
+  if (app) {
+    $("#getAppTitle").textContent = `${app.name} app`;
+    $("#getAppText").textContent = `Paraphe is also an app for ${app.name}.`;
+    $("#getAppLink").href = app.href;
+  }
   $("#setVersion").textContent = `Paraphe ${hostInfo.version || ""}`.trim();
   if (!isWindowsApp()) return;
   $("#autoUpdates").checked = hostInfo.updates === "on";

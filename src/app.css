@@ -686,7 +686,7 @@ body.reading.has-doc .sidebar { padding-top: var(--top); box-sizing: border-box;
 /* ---------- Pages: reorder and combine ---------- */
 
 .pages-dialog {
-  border: 0; padding: 0; border-radius: var(--r-lg); width: min(1100px, calc(100vw - 32px)); height: min(820px, calc(100vh - 32px));
+  border: 0; padding: 0; border-radius: var(--r-lg); width: min(1100px, calc(100vw - 32px)); height: min(820px, calc(100vh - 32px)); height: min(820px, calc(100dvh - 32px)); /* dvh: the visible height, below a phone's address bar */
   max-width: none; max-height: none; background: var(--surface); color: var(--text); box-shadow: 0 24px 80px rgb(10 14 30 / 0.3);
 }
 .pages-dialog[open] { display: flex; }
@@ -777,4 +777,10 @@ body.reading.has-doc .sidebar { padding-top: var(--top); box-sizing: border-box;
   .pages-files { order: 3; flex-basis: 100%; }
   .pages-files:empty { display: none; }
   .pages-head h2 { flex: 1; }
+}
+@media (max-width: 560px) {
+  .pages-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
+  .pages-head { padding: 12px 12px 10px 16px; }
+  .pages-grid { padding: 14px 12px 22px; }
+  .pages-foot { padding: 8px 10px 10px; }
 }
