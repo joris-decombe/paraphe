@@ -314,6 +314,7 @@ function updateChrome() {
   const files = new Set(order.map((p) => p.src)).size;
   const n = order.length;
   $("#pagesEmpty").hidden = n > 0 || (fromCurrent && !sources.length);
+  $("#pagesAdd").hidden = !$("#pagesEmpty").hidden; // one Add PDFs at a time
   $("#pagesStatus").textContent = !n ? "" :
     `${n} page${n === 1 ? "" : "s"}${files > 1 ? ` from ${files} files` : ""}${selected.size ? `, ${selected.size} selected` : ""}`;
   $("#pagesRemove").disabled = !selected.size;

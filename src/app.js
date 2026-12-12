@@ -604,7 +604,7 @@ function updateChrome() {
   $("#save").disabled = !hasDoc;
   $("#delete").disabled = !state.selectedId;
   $("#undo").disabled = state.undo.length === 0;
-  for (const id of ["#zoomIn", "#zoomOut", "#sizeDown", "#sizeUp", "#findBtn", "#printBtn", "#spotsBtn", "#initialBtn", "#pagesBtn"]) $(id).disabled = !hasDoc;
+  for (const id of ["#zoomIn", "#zoomOut", "#sizeDown", "#sizeUp", "#findBtn", "#printBtn", "#spotsBtn", "#initialBtn"]) $(id).disabled = !hasDoc;
   syncTabDirty();
   document.body.classList.toggle("dirty", state.dirty);
   $("#fileName").textContent = state.fileName ? `${state.fileName}${state.dirty ? " •" : ""}` : "";

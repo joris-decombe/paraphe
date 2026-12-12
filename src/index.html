@@ -45,7 +45,7 @@ try {
     <button id="findBtn" class="tool" title="Find in document (Ctrl+F)" aria-label="Find">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>
     </button>
-    <button id="pagesBtn" class="tool" title="Pages: reorder, remove, add from other PDFs" aria-label="Pages">
+    <button id="pagesBtn" class="tool" title="Pages: reorder, remove, combine PDFs" aria-label="Pages">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><path d="M17 14v6M14 17h6"/></svg>
     </button>
     <button id="printBtn" class="tool" title="Print (Ctrl+P)" aria-label="Print">
@@ -209,7 +209,7 @@ try {
   <div class="empty-inner">
     <svg class="flourish" viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M5 22c3-1 4-10 7.5-10S11 22 14.5 22s3-5.5 5.5-5.5 1 4.5 5 3.5"/></svg>
     <h1>Fill it in. Sign it. Done.</h1>
-    <p class="lede">Drop a PDF here to start.</p>
+    <p class="lede"><span class="drop-only">Drop a PDF here to start.</span><span class="touch-only">Open a PDF to start.</span></p>
     <button id="emptyOpen" class="btn primary big">Open a PDF</button>
     <button id="emptyCombine" type="button" class="link-btn empty-combine">or combine several PDFs</button>
     <p class="fine">Your files stay on this computer. Nothing is uploaded, ever.</p>
@@ -304,7 +304,7 @@ try {
     <div class="pages-body">
       <div id="pagesGrid" class="pages-grid" role="listbox" aria-multiselectable="true" aria-label="Pages, in their new order" tabindex="0"></div>
       <div id="pagesEmpty" class="pages-empty" hidden>
-        <p>Drop PDFs here to put their pages together.</p>
+        <p>Add PDFs to put their pages together<span class="drop-only">, or drop them here</span>.</p>
         <button id="pagesEmptyAdd" type="button" class="btn primary">Add PDFs</button>
       </div>
     </div>

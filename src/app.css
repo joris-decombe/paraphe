@@ -181,6 +181,10 @@ button, input, select { font: inherit; color: inherit; }
 }
 .bar-left, .bar-right { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .bar-right { justify-content: flex-end; }
+/* Fixed columns, so hiding the page number doesn't pull the right-hand tools into the middle. */
+.bar-left { grid-column: 1; }
+.bar-center { grid-column: 2; }
+.bar-right { grid-column: 3; }
 .bar-sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
 
 .brand { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 2px; flex: none; }
@@ -469,6 +473,13 @@ body:not(.has-doc) .toast { bottom: 24px; }
 .sig-foot .check { margin-top: 0; }
 .sig-foot .spacer { flex: 1; }
 
+/* Touchscreens have nothing to drop files from. */
+.touch-only { display: none; }
+@media (hover: none) {
+  .drop-only { display: none; }
+  .touch-only { display: inline; }
+}
+
 /* ---------- narrow windows ---------- */
 
 @media (max-width: 1020px) {
@@ -646,7 +657,7 @@ body.has-doc .mode-switch { display: inline-flex; }
 .mode-switch svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The start screen: only what works without a PDF. */
-body:not(.has-doc) :is(#findBtn, #pagesBtn, #printBtn, .bar-sep, .zoom, #save) { display: none; }
+body:not(.has-doc) :is(#findBtn, #printBtn, .bar-sep, .zoom, #save) { display: none; }
 body.reading.has-doc {
   --view-top: 0px;
 }
@@ -663,7 +674,7 @@ body.reading.has-doc .brand-name, body.reading.has-doc #open, body.reading.has-d
 body.reading.has-doc #settingsBtn, body.reading.has-doc .bar-sep, body.reading.has-doc #zoomSelect,
 body.reading.has-doc .dock { display: none; }
 body.reading.has-doc #save { display: none; }
-body.reading.has-doc.dirty #save { display: inline-flex; }
+body.reading.has-doc.dirty #save { display: inline-flex; align-items: center; }
 /* The first page starts under the floating bar. */
 body.reading.has-doc #viewerContainer .pdfViewer { padding-top: var(--top); }
 body.reading.has-doc .sidebar { padding-top: var(--top); box-sizing: border-box; }
@@ -744,6 +755,7 @@ body.reading.has-doc .sidebar { padding-top: var(--top); box-sizing: border-box;
 .pages-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; color: var(--muted); }
 .pages-empty[hidden] { display: none; }
 .pages-empty p { margin: 0 0 12px; font-size: 15px; }
+#pagesAdd[hidden] { display: none; }
 
 .pages-foot {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px;
@@ -760,4 +772,9 @@ body.reading.has-doc .sidebar { padding-top: var(--top); box-sizing: border-box;
   .pages-help { display: none; }
   .pages-foot { grid-template-columns: minmax(0, 1fr) auto; padding-right: 14px; }
   .pages-status { white-space: normal; line-height: 1.25; }
+  /* The files get their own row, so their names aren't cut to a letter. */
+  .pages-head { flex-wrap: wrap; row-gap: 8px; }
+  .pages-files { order: 3; flex-basis: 100%; }
+  .pages-files:empty { display: none; }
+  .pages-head h2 { flex: 1; }
 }
