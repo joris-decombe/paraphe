@@ -1435,6 +1435,8 @@ function setReading(on) {
   reading = on;
   document.body.classList.toggle("reading", on);
   document.body.classList.remove("bar-hidden");
+  $("#readBtn").setAttribute("aria-pressed", String(on));
+  $("#fillBtn").setAttribute("aria-pressed", String(!on));
   toggleMore(false);
   renderTabs();
   lastScrollTop = $("#viewerContainer").scrollTop;

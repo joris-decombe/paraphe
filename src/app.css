@@ -175,7 +175,8 @@ button, input, select { font: inherit; color: inherit; }
 
 .toolbar {
   position: fixed; inset: 0 0 auto 0; height: var(--bar-h); z-index: 50;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 0 12px;
+  /* The right-hand tools always get their width; the page number stays centred while there is room. */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 12px; padding: 0 12px;
   background: var(--surface); border-bottom: 1px solid var(--line); user-select: none;
 }
 .bar-left, .bar-right { display: flex; align-items: center; gap: 4px; min-width: 0; }
@@ -473,25 +474,40 @@ body:not(.has-doc) .toast { bottom: 24px; }
 @media (max-width: 1020px) {
   .brand-name { display: none; }
   .bar-sep { display: none; }
+  /* Narrower: the current mode keeps its name, the other is an icon. */
+  .mode-switch button[aria-pressed="false"] { padding: 0 9px; }
+  .mode-switch button[aria-pressed="false"] span { display: none; }
 }
 @media (max-width: 860px) {
   .file-name { display: none; }
   #printBtn { display: none; }
   .zoom-select { max-width: 6em; }
+  body:not(.reading.has-doc) .bar-center { display: none; } /* the page number stays in reading view */
+  body.has-doc .brand { display: none; }
 }
 @media (max-width: 700px) {
-  .toolbar { grid-template-columns: auto 1fr auto; gap: 6px; padding: 0 6px; }
+  .toolbar { gap: 6px; padding: 0 6px; }
   .dock { bottom: 10px; overflow-x: auto; }
   .sign-btn span { display: none; }
   .sign-btn { padding: 0 12px; }
   .findbar { left: 8px; right: 8px; }
   .findbar input { width: auto; flex: 1; }
 }
-@media (max-width: 480px) {
-  /* Phones: the bar keeps only what fits. Pinch to zoom; reading view still has + and -. */
+@media (max-width: 700px) {
+  /* Phones and narrow windows: the bar keeps only what fits. Pinch to zoom; reading view still has + and -. */
   body:not(.reading.has-doc) .zoom { display: none; }
-  body:not(.reading.has-doc) .bar-center, body.reading.has-doc.dirty .bar-center, body.has-doc .brand { display: none; }
+  body.reading.has-doc.dirty .bar-center { display: none; }
+}
+@media (max-width: 560px) {
+  /* Phones: Open, Pages and Settings go in the ⋯ menu, in both modes. */
+  body.has-doc #moreWrap { display: inline-flex; }
+  body.has-doc :is(#open, #pagesBtn, #settingsBtn) { display: none; }
+  #morePop { position: fixed; top: calc(var(--bar-h) + 6px); right: 8px; }
   .bar-right .btn.primary { margin-left: 4px; }
+  .mode-switch { margin-left: 2px; }
+}
+@media (max-width: 360px) {
+  body.has-doc :is(.bar-center, .zoom) { display: none; }
 }
 
 /* ---------- printing shows only the rendered pages ---------- */
@@ -614,10 +630,23 @@ body.has-tabs { --tab-h: 36px; }
 /* ---------- reading view ---------- */
 
 .popover.down { bottom: auto; top: calc(100% + 8px); left: auto; right: 0; transform: none; width: 220px; padding: 6px; }
-#fillBtn, #readBtn, #moreWrap { display: none; }
-body.has-doc:not(.reading) #readBtn { display: inline-flex; }
-body.reading.has-doc #fillBtn { display: inline-flex; }
+#moreWrap { display: none; }
 body.reading.has-doc #moreWrap { display: inline-flex; }
+
+/* Read / Fill & sign: always in view with a PDF open, so the mode is plain and one click away. */
+.mode-switch { display: none; align-items: center; gap: 2px; padding: 3px; margin-left: 6px; border-radius: 999px; background: var(--surface-2); flex: none; }
+body.has-doc .mode-switch { display: inline-flex; }
+.mode-switch button {
+  height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.mode-switch button:hover { color: var(--text); }
+.mode-switch button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); cursor: default; }
+.mode-switch #fillBtn[aria-pressed="false"] { color: var(--ink); }
+.mode-switch svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The start screen: only what works without a PDF. */
+body:not(.has-doc) :is(#findBtn, #pagesBtn, #printBtn, .bar-sep, .zoom, #save) { display: none; }
 body.reading.has-doc {
   --view-top: 0px;
 }
