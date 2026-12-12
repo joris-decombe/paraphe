@@ -45,6 +45,9 @@ try {
     <button id="findBtn" class="tool" title="Find in document (Ctrl+F)" aria-label="Find">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>
     </button>
+    <button id="pagesBtn" class="tool" title="Pages: reorder, remove, add from other PDFs" aria-label="Pages">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><path d="M17 14v6M14 17h6"/></svg>
+    </button>
     <button id="printBtn" class="tool" title="Print (Ctrl+P)" aria-label="Print">
       <svg viewBox="0 0 24 24"><path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><rect x="7" y="14" width="10" height="6.5"/></svg>
     </button>
@@ -77,6 +80,7 @@ try {
       </button>
       <div id="morePop" class="popover down" role="menu" hidden>
         <button type="button" class="choice" role="menuitem" data-more="open">Open a PDF <small>Ctrl+O</small></button>
+        <button type="button" class="choice" role="menuitem" data-more="pages">Pages <small>reorder, combine</small></button>
         <button type="button" class="choice" role="menuitem" data-more="print">Print <small>Ctrl+P</small></button>
         <button type="button" class="choice" role="menuitem" data-more="settings">Settings</button>
       </div>
@@ -201,6 +205,7 @@ try {
     <h1>Fill it in. Sign it. Done.</h1>
     <p class="lede">Drop a PDF here to start.</p>
     <button id="emptyOpen" class="btn primary big">Open a PDF</button>
+    <button id="emptyCombine" type="button" class="link-btn empty-combine">or combine several PDFs</button>
     <p class="fine">Your files stay on this computer. Nothing is uploaded, ever.</p>
     <button id="makeDefault" type="button" class="link-btn make-default" hidden></button>
     <div id="installCard" class="install-card" hidden>
@@ -280,6 +285,44 @@ try {
       </p>
     </section>
   </form>
+</dialog>
+
+<dialog id="pagesDialog" class="pages-dialog" aria-labelledby="pagesTitle">
+  <div class="pages-card">
+    <header class="pages-head">
+      <h2 id="pagesTitle">Pages</h2>
+      <div id="pagesFiles" class="pages-files"></div>
+      <button id="pagesAdd" type="button" class="btn" title="Add the pages of other PDFs (Ctrl+O)">Add PDFs</button>
+      <button id="pagesClose" type="button" class="icon-btn" aria-label="Close">✕</button>
+    </header>
+    <div class="pages-body">
+      <div id="pagesGrid" class="pages-grid" role="listbox" aria-multiselectable="true" aria-label="Pages, in their new order" tabindex="0"></div>
+      <div id="pagesEmpty" class="pages-empty" hidden>
+        <p>Drop PDFs here to put their pages together.</p>
+        <button id="pagesEmptyAdd" type="button" class="btn primary">Add PDFs</button>
+      </div>
+    </div>
+    <footer class="pages-foot">
+      <div class="pages-tools">
+        <button id="pagesUndo" type="button" class="tool" title="Undo (Ctrl+Z)" aria-label="Undo">
+          <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button id="pagesRemove" type="button" class="tool" title="Remove the selected pages (Del)" aria-label="Remove the selected pages">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        </button>
+        <span id="pagesStatus" class="pages-status" aria-live="polite"></span>
+      </div>
+      <p class="pages-help">Drag pages to reorder them. <kbd>Del</kbd> removes, <kbd>Alt</kbd>+arrows move.</p>
+      <p id="pagesNote" class="pages-note" hidden>What you placed on this PDF stays, but can't be moved afterwards.</p>
+      <div class="pages-actions">
+        <button id="pagesCancel" type="button" class="btn">Cancel</button>
+        <button id="pagesDone" type="button" class="btn primary" title="Ctrl+Enter">Done</button>
+      </div>
+    </footer>
+  </div>
+  <div id="pagesMarker" class="pg-marker" hidden></div>
+  <div id="pagesDrag" class="pg-ghost" hidden></div>
+  <input id="pagesInput" type="file" accept="application/pdf,.pdf" multiple hidden>
 </dialog>
 
 <div class="drop-veil"><span>Drop to open</span></div>

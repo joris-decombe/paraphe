@@ -5,6 +5,7 @@ import "./app.css";
 import bundledFiles from "virtual:pdf-assets";
 import { chooseSignature } from "./signature.js";
 import { detectSpots } from "./fields.js";
+import { addFiles as addPagesFiles, initPages, openPages, pagesOpen } from "./pages.js";
 import { THEMES, appearance, isDark, onAppearanceChange, setAppearance } from "./appearance.js";
 import {
   DATE_STYLES, formatDate, formatForField, formatValue, formats, numberSpecFromActions,
@@ -103,6 +104,8 @@ const state = {
   undo: [],
   dirty: false,
   nextId: 1,
+  /** Made by Pages from several files, and not saved yet. */
+  combined: false,
   /** Opt-in: show likely places to fill in on flat PDFs. */
   showSpots: false,
 };
@@ -601,7 +604,7 @@ function updateChrome() {
   $("#save").disabled = !hasDoc;
   $("#delete").disabled = !state.selectedId;
   $("#undo").disabled = state.undo.length === 0;
-  for (const id of ["#zoomIn", "#zoomOut", "#sizeDown", "#sizeUp", "#findBtn", "#printBtn", "#spotsBtn", "#initialBtn"]) $(id).disabled = !hasDoc;
+  for (const id of ["#zoomIn", "#zoomOut", "#sizeDown", "#sizeUp", "#findBtn", "#printBtn", "#spotsBtn", "#initialBtn", "#pagesBtn"]) $(id).disabled = !hasDoc;
   syncTabDirty();
   document.body.classList.toggle("dirty", state.dirty);
   $("#fileName").textContent = state.fileName ? `${state.fileName}${state.dirty ? " •" : ""}` : "";
@@ -699,6 +702,7 @@ function isTyping(target) {
 }
 
 document.addEventListener("keydown", (e) => {
+  if (pagesOpen()) return; // the Pages dialog has its own keys
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key.toLowerCase() === "s") {
     e.preventDefault();
@@ -799,6 +803,10 @@ window.addEventListener("drop", (e) => {
   document.body.classList.remove("dragging");
   const isPdf = (x) => x && (x.type === "application/pdf" || /\.pdf$/i.test(x.name));
   const items = [...(e.dataTransfer?.items || [])].filter((i) => i.kind === "file");
+  // Several PDFs at once, or any while Pages is open: put their pages together.
+  const files = items.map((i) => i.getAsFile()).filter(Boolean);
+  if (pagesOpen()) return void addPagesFiles(files);
+  if (files.filter(isPdf).length > 1) return void showPages({ files });
   const index = items.findIndex((i) => isPdf(i.getAsFile()));
   if (index < 0) {
     if (items.length) toast("That isn't a PDF.");
@@ -1208,10 +1216,11 @@ renderFormats();
  * @param {File} file
  * @param {FileSystemFileHandle|null} handle  Where the file came from, when known.
  */
-async function openFile(file, handle = null) {
+async function openFile(file, handle = null, { replace = false, combined = false } = {}) {
   // With tabs on, a second file opens beside the first; otherwise it replaces it.
-  const asTab = tabsOn && !!state.doc;
-  if (!asTab && state.dirty && !confirm("You have unsaved changes. Open another file anyway?")) return;
+  // `replace`: the new file is the current one reworked (Pages), so it takes its place.
+  const asTab = tabsOn && !!state.doc && !replace;
+  if (!asTab && !replace && state.dirty && !confirm("You have unsaved changes. Open another file anyway?")) return;
   const data = new Uint8Array(await file.arrayBuffer());
   let previous = null;
   if (asTab) {
@@ -1236,17 +1245,23 @@ async function openFile(file, handle = null) {
     const again = reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD;
     const pw = prompt(again ? "Wrong password. Try again:" : "This PDF is password protected. Password:");
     if (pw === null) task.destroy();
-    else update(pw);
+    else {
+      task.password = pw;
+      update(pw);
+    }
   };
   state.loadingTask = task;
   try {
     const doc = await task.promise;
     state.doc = doc;
     state.fileName = file.name;
+    state.combined = combined;
+    // Pages made this file in memory: it isn't saved anywhere yet.
+    if (replace || combined) state.dirty = true;
     setTitle();
     doc.annotationStorage.onSetModified = () => markDirty();
     document.body.classList.add("has-doc");
-    if (!asTab) setReading(readingPref);
+    if (!asTab && !replace) setReading(readingPref);
     pendingView = null;
     viewer.setDocument(doc);
     linkService.setDocument(doc);
@@ -1272,6 +1287,47 @@ async function openFile(file, handle = null) {
   }
   updateChrome();
 }
+
+// ---------------------------------------------------------------------------
+// Pages: reorder, drop and combine pages from several PDFs (see pages.js)
+// ---------------------------------------------------------------------------
+
+initPages({ docOptions: DOC_OPTIONS, toast });
+
+/**
+ * @param {{ files?: File[], withCurrent?: boolean }} opts  `withCurrent`: start
+ *   from the open document, with what has been filled in and placed on it.
+ */
+async function showPages({ files = [], withCurrent = false } = {}) {
+  if (state.editingId) finishEditing(state.editingId);
+  setTool("select");
+  let current = null;
+  if (withCurrent && state.doc) {
+    try {
+      const edited = state.dirty || state.items.length > 0;
+      current = {
+        name: state.fileName,
+        bytes: edited ? await buildOutputBytes() : await state.doc.getData(),
+        password: state.loadingTask?.password ?? null,
+        edited: state.items.length > 0,
+      };
+    } catch (err) {
+      console.warn("Pages:", err);
+      toast("Couldn't read this PDF's pages.");
+      return;
+    }
+  }
+  const result = await openPages({ current, files });
+  if (!result) return;
+  const file = new File([result.bytes], result.name, { type: "application/pdf" });
+  await openFile(file, result.fromCurrent ? state.fileHandle : null, {
+    replace: result.fromCurrent,
+    combined: result.files > 1,
+  });
+}
+
+$("#pagesBtn").addEventListener("click", () => showPages({ withCurrent: true }));
+$("#emptyCombine").addEventListener("click", () => showPages());
 
 // ---------------------------------------------------------------------------
 // Paraphe: initials on the pages
@@ -1416,6 +1472,7 @@ $("#morePop").addEventListener("click", (e) => {
   toggleMore(false);
   if (act === "open") chooseFile();
   else if (act === "print") printDocument();
+  else if (act === "pages") showPages({ withCurrent: true });
   else if (act === "settings") openSettings();
 });
 $("#fillBtn").addEventListener("click", () => setReading(false));
@@ -1446,7 +1503,7 @@ const tabs = [];
 let activeTab = null;
 let tabSeq = 1;
 let pendingView = null;
-const DOC_FIELDS = ["doc", "loadingTask", "fileName", "fileHandle", "items", "selectedId", "editingId", "undo", "dirty", "nextId"];
+const DOC_FIELDS = ["doc", "loadingTask", "fileName", "fileHandle", "items", "selectedId", "editingId", "undo", "dirty", "nextId", "combined"];
 
 function anyDirty() {
   return state.dirty || tabs.some((t) => t !== activeTab && t.dirty);
@@ -1474,7 +1531,7 @@ function clearDocView() {
 function resetDocState() {
   Object.assign(state, {
     doc: null, loadingTask: null, fileName: "", fileHandle: null, items: [], undo: [],
-    selectedId: null, editingId: null, dirty: false, nextId: 1,
+    selectedId: null, editingId: null, dirty: false, nextId: 1, combined: false,
   });
   spotCache = new Map();
   numberFields.clear();
@@ -1720,7 +1777,9 @@ async function save() {
   } finally {
     btn.disabled = false;
   }
-  const name = `${state.fileName.replace(/\.pdf$/i, "")} (${signedWord()}).pdf`;
+  // A combination nobody has written on yet is saved as it is: "Combined.pdf".
+  const plain = state.combined && !state.items.length && !state.doc.annotationStorage.size;
+  const name = plain ? state.fileName : `${state.fileName.replace(/\.pdf$/i, "")} (${signedWord()}).pdf`;
   const saved = await writeFile(bytes, name);
   if (saved) {
     state.dirty = false;
