@@ -1,6 +1,6 @@
 # Paraphe
 
-> Paraphe is a free, open-source (MIT) app to fill in and sign PDF forms: type into form fields, add text anywhere, tick or cross boxes, add today's date in the local format, and add a signature (drawn, typed or from a photo), then save a copy. It runs on Windows 10 and 11 as a small portable app, on macOS 13 or newer (Apple silicon and Intel), or in a web browser. It's a lightweight alternative to Adobe Acrobat Reader for people who only need to fill and sign forms. No account, no ads, no telemetry: documents never leave the computer, and scripts inside PDFs never run.
+> Paraphe is a free, open-source (MIT) app to fill in and sign PDF forms: type into form fields, add text anywhere, tick or cross boxes, add today's date in the local format, add a signature (drawn, typed or from a photo), and reorder, remove or combine pages from several PDFs, then save a copy. It runs on Windows 10 and 11 as a small portable app, on macOS 13 or newer (Apple silicon and Intel), or in a web browser. It's a lightweight alternative to Adobe Acrobat Reader for people who only need to fill and sign forms. No account, no ads, no telemetry: documents never leave the computer, and scripts inside PDFs never run.
 
 Made by Joris Decombe (https://dx2-66.com).
 
