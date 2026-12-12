@@ -604,7 +604,7 @@ function updateChrome() {
   $("#save").disabled = !hasDoc;
   $("#delete").disabled = !state.selectedId;
   $("#undo").disabled = state.undo.length === 0;
-  for (const id of ["#zoomIn", "#zoomOut", "#sizeDown", "#sizeUp", "#findBtn", "#printBtn", "#spotsBtn", "#initialBtn", "#pagesBtn"]) $(id).disabled = !hasDoc;
+  for (const id of ["#zoomIn", "#zoomOut", "#sizeDown", "#sizeUp", "#findBtn", "#printBtn", "#spotsBtn", "#initialBtn"]) $(id).disabled = !hasDoc;
   syncTabDirty();
   document.body.classList.toggle("dirty", state.dirty);
   $("#fileName").textContent = state.fileName ? `${state.fileName}${state.dirty ? " •" : ""}` : "";
@@ -1417,7 +1417,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------------------------------------------------------------------------
 // Reading view: just the page. The bar floats over it and tucks away while you
-// scroll down; Fill & sign (Ctrl+E) brings back the full interface, and
+// scroll down; Edit (Ctrl+E) brings back the full interface, and
 // editing anything does the same.
 // ---------------------------------------------------------------------------
 
@@ -1435,6 +1435,8 @@ function setReading(on) {
   reading = on;
   document.body.classList.toggle("reading", on);
   document.body.classList.remove("bar-hidden");
+  $("#readBtn").setAttribute("aria-pressed", String(on));
+  $("#fillBtn").setAttribute("aria-pressed", String(!on));
   toggleMore(false);
   renderTabs();
   lastScrollTop = $("#viewerContainer").scrollTop;
@@ -1966,12 +1968,29 @@ $("#emptySettings").addEventListener("click", openSettings);
 
 const isWindowsApp = () => !!hostInfo.features?.includes("updates");
 
+/** The desktop app for this computer, offered in the browser's Settings: none on phones, tablets or Linux. */
+function desktopDownload() {
+  const ua = navigator.userAgent;
+  const platform = navigator.userAgentData?.platform || navigator.platform || "";
+  const releases = "https://github.com/joris-decombe/paraphe/releases/latest/download/";
+  if (/Android|iPhone|iPad|iPod/i.test(ua) || navigator.maxTouchPoints > 1 && /Mac/i.test(platform)) return null; // iPads say they're Macs
+  if (/Win/i.test(platform)) return { name: "Windows", href: releases + "Paraphe-win-x64.zip" };
+  if (/Mac/i.test(platform)) return { name: "Mac", href: releases + "Paraphe-macos.zip" };
+  return null;
+}
+
 function renderSettings() {
   renderAppearance();
   $("#tabsOn").checked = tabsOn;
   $("#readingOn").checked = readingPref;
   for (const el of document.querySelectorAll("#settingsDialog [data-host]")) el.hidden = !isWindowsApp();
-  for (const el of document.querySelectorAll("#settingsDialog [data-web]")) el.hidden = !!host;
+  const app = host ? null : desktopDownload();
+  for (const el of document.querySelectorAll("#settingsDialog [data-web]")) el.hidden = !app;
+  if (app) {
+    $("#getAppTitle").textContent = `${app.name} app`;
+    $("#getAppText").textContent = `Paraphe is also an app for ${app.name}.`;
+    $("#getAppLink").href = app.href;
+  }
   $("#setVersion").textContent = `Paraphe ${hostInfo.version || ""}`.trim();
   if (!isWindowsApp()) return;
   $("#autoUpdates").checked = hostInfo.updates === "on";

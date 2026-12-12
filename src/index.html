@@ -45,7 +45,7 @@ try {
     <button id="findBtn" class="tool" title="Find in document (Ctrl+F)" aria-label="Find">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>
     </button>
-    <button id="pagesBtn" class="tool" title="Pages: reorder, remove, add from other PDFs" aria-label="Pages">
+    <button id="pagesBtn" class="tool" title="Pages: reorder, remove, combine PDFs" aria-label="Pages">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><path d="M17 14v6M14 17h6"/></svg>
     </button>
     <button id="printBtn" class="tool" title="Print (Ctrl+P)" aria-label="Print">
@@ -88,10 +88,16 @@ try {
     <button id="settingsBtn" class="tool" title="Settings" aria-label="Settings">
       <svg viewBox="0 0 24 24"><path d="M18.77 9.54L21.42 10.17L21.42 13.83L18.77 14.46L18.53 15.04L19.96 17.37L17.37 19.96L15.04 18.53L14.46 18.77L13.83 21.42L10.17 21.42L9.54 18.77L8.96 18.53L6.63 19.96L4.04 17.37L5.47 15.04L5.23 14.46L2.58 13.83L2.58 10.17L5.23 9.54L5.47 8.96L4.04 6.63L6.63 4.04L8.96 5.47L9.54 5.23L10.17 2.58L13.83 2.58L14.46 5.23L15.04 5.47L17.37 4.04L19.96 6.63L18.53 8.96Z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
-    <button id="readBtn" class="tool" title="Reading view (Ctrl+E)" aria-label="Reading view">
-      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5ZM12 6.5v13"/></svg>
-    </button>
-    <button id="fillBtn" class="btn primary" title="Fill in and sign (Ctrl+E)">Fill &amp; sign</button>
+    <div class="mode-switch" role="group" aria-label="Mode">
+      <button id="readBtn" type="button" title="Read: just the page (Ctrl+E)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5ZM12 6.5v13"/></svg>
+        <span>Read</span>
+      </button>
+      <button id="fillBtn" type="button" title="Edit: fill in, sign, add text, arrange pages (Ctrl+E)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>
+        <span>Edit</span>
+      </button>
+    </div>
     <button id="save" class="btn primary" title="Save a copy (Ctrl+S)">Save</button>
   </div>
 </header>
@@ -203,7 +209,7 @@ try {
   <div class="empty-inner">
     <svg class="flourish" viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M5 22c3-1 4-10 7.5-10S11 22 14.5 22s3-5.5 5.5-5.5 1 4.5 5 3.5"/></svg>
     <h1>Fill it in. Sign it. Done.</h1>
-    <p class="lede">Drop a PDF here to start.</p>
+    <p class="lede"><span class="drop-only">Drop a PDF here to start.</span><span class="touch-only">Open a PDF to start.</span></p>
     <button id="emptyOpen" class="btn primary big">Open a PDF</button>
     <button id="emptyCombine" type="button" class="link-btn empty-combine">or combine several PDFs</button>
     <p class="fine">Your files stay on this computer. Nothing is uploaded, ever.</p>
@@ -264,10 +270,10 @@ try {
     </section>
     <section class="set-row" data-web>
       <div>
-        <h3>Windows app</h3>
-        <p>Paraphe is also an app for Windows.</p>
+        <h3 id="getAppTitle">Windows app</h3>
+        <p id="getAppText">Paraphe is also an app for Windows.</p>
       </div>
-      <a class="btn primary" href="https://github.com/joris-decombe/paraphe/releases/latest/download/Paraphe-win-x64.zip" rel="noopener">Download</a>
+      <a id="getAppLink" class="btn primary" href="https://github.com/joris-decombe/paraphe/releases/latest/download/Paraphe-win-x64.zip" rel="noopener">Download</a>
     </section>
     <section class="set-row" id="setInstall" data-host>
       <div>
@@ -298,7 +304,7 @@ try {
     <div class="pages-body">
       <div id="pagesGrid" class="pages-grid" role="listbox" aria-multiselectable="true" aria-label="Pages, in their new order" tabindex="0"></div>
       <div id="pagesEmpty" class="pages-empty" hidden>
-        <p>Drop PDFs here to put their pages together.</p>
+        <p>Add PDFs to put their pages together<span class="drop-only">, or drop them here</span>.</p>
         <button id="pagesEmptyAdd" type="button" class="btn primary">Add PDFs</button>
       </div>
     </div>
@@ -310,9 +316,23 @@ try {
         <button id="pagesRemove" type="button" class="tool" title="Remove the selected pages (Del)" aria-label="Remove the selected pages">
           <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
         </button>
+        <span class="pages-move" role="group" aria-label="Move the selected pages">
+          <button id="pagesToStart" type="button" class="tool" title="Move to the start" aria-label="Move to the start">
+            <svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-7 6 7 6"/></svg>
+          </button>
+          <button id="pagesEarlier" type="button" class="tool" title="Move earlier (Alt+←)" aria-label="Move earlier">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <button id="pagesLater" type="button" class="tool" title="Move later (Alt+→)" aria-label="Move later">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button id="pagesToEnd" type="button" class="tool" title="Move to the end" aria-label="Move to the end">
+            <svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l7 6-7 6"/></svg>
+          </button>
+        </span>
         <span id="pagesStatus" class="pages-status" aria-live="polite"></span>
       </div>
-      <p class="pages-help">Drag pages to reorder them. <kbd>Del</kbd> removes, <kbd>Alt</kbd>+arrows move.</p>
+      <p class="pages-help"><span class="drop-only">Drag pages to reorder them. <kbd>Del</kbd> removes, <kbd>Alt</kbd>+arrows move.</span><span class="touch-only">Tap pages to select them. Hold one to move it.</span></p>
       <p id="pagesNote" class="pages-note" hidden>What you placed on this PDF stays, but can't be moved afterwards.</p>
       <div class="pages-actions">
         <button id="pagesCancel" type="button" class="btn">Cancel</button>

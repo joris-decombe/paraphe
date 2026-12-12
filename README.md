@@ -78,7 +78,7 @@ Drop a PDF on the window, or press **Ctrl+O** (⌘O on macOS).
 
 | To | Do |
 |---|---|
-| Just read | A PDF opens in reading view: the page and a slim bar that tucks away as you scroll down. **Fill & sign** (`Ctrl+E`) brings back every tool, and starting to edit does it for you. Settings can turn reading view off |
+| Just read | A PDF opens in reading view: the page and a slim bar that tucks away as you scroll down. The **Read** / **Edit** switch in the bar shows which mode you are in; **Edit** (`Ctrl+E`) brings back every tool, and starting to edit does it for you. On a phone, Open, Pages, Print and Settings are under ⋯. Settings can turn reading view off |
 | Fill a form | Click its fields and type, as usual |
 | Fill a flat PDF | Some PDFs look like forms but have no fields. The dashed-box button in the toolbar marks likely places to write (lines after a label, empty boxes, small squares). Click one to type or tick there |
 | Write anywhere | **Text** tool, click, type. Double-click to edit later |
@@ -88,7 +88,7 @@ Drop a PDF on the window, or press **Ctrl+O** (⌘O on macOS).
 | Fill an amount | Type it any way (`1234,5`, `1,234.50`). Fields the form marks as amounts or percentages are rewritten in your region's style, e.g. `1 234,50 €` |
 | Sign | **Sign**: draw, type or import a photo of your signature, then click where it goes. Signatures are kept in this browser for next time |
 | Paraphe | The **Initial** button (a page with a squiggle): draw, type or import your initials once, then put them on every page, every page but the last, or one page. Each one can be moved or deleted on its own, and the whole batch is one **Ctrl+Z** |
-| Reorder, remove or combine pages | **Pages** (the grid button, or ⋯ > Pages in reading view) shows every page. Drag pages to reorder them (Ctrl- or Shift-click to move several), remove them with **Del** or their ✕, and **Add PDFs** to bring in pages from other files. **Done** or **Combine** opens the result, ready to fill, sign and save. Dropping several PDFs at once, or **or combine several PDFs** on the start screen, starts here. On a touchscreen, tap pages to select them and hold one to drag it. Keyboard: arrows to pick, **Alt**+arrows to move, **Ctrl+Z** to undo, **Ctrl+Enter** to finish |
+| Reorder, remove or combine pages | **Pages** (the grid button, or ⋯ > Pages in reading view) shows every page. Drag pages to reorder them (Ctrl- or Shift-click to move several), remove them with **Del** or their ✕, and **Add PDFs** to bring in pages from other files. **Done** or **Combine** opens the result, ready to fill, sign and save. Dropping several PDFs at once, or **or combine several PDFs** on the start screen, starts here. On a touchscreen, tap pages to select them and hold one to drag it. The arrow buttons in the footer move the selected pages one place, or to the start or end, without dragging. Keyboard: arrows to pick, **Alt**+arrows to move, **Ctrl+Z** to undo, **Ctrl+Enter** to finish |
 | Move or resize | Drag an item, or its corner handle. Arrow keys nudge |
 | Undo / delete | **Ctrl+Z** / **Del** |
 | Save | **Ctrl+S** (⌘S on macOS) writes a copy named `… (signed).pdf`, in your region's language (`… (signé).pdf`) |

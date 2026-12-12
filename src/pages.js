@@ -47,6 +47,11 @@ export function initPages(opts) {
   $("#pagesDone").addEventListener("click", combine);
   $("#pagesRemove").addEventListener("click", removeSelected);
   $("#pagesUndo").addEventListener("click", undo);
+  // Moving without dragging: handy on a phone, or with many pages.
+  $("#pagesEarlier").addEventListener("click", () => moveSelectedBy(-1));
+  $("#pagesLater").addEventListener("click", () => moveSelectedBy(1));
+  $("#pagesToStart").addEventListener("click", () => moveSelectedToEnd(false));
+  $("#pagesToEnd").addEventListener("click", () => moveSelectedToEnd(true));
   dlg.addEventListener("cancel", (e) => {
     e.preventDefault();
     if (!$("#pagesDrag").hidden) return;
@@ -314,9 +319,16 @@ function updateChrome() {
   const files = new Set(order.map((p) => p.src)).size;
   const n = order.length;
   $("#pagesEmpty").hidden = n > 0 || (fromCurrent && !sources.length);
+  $("#pagesAdd").hidden = !$("#pagesEmpty").hidden; // one Add PDFs at a time
   $("#pagesStatus").textContent = !n ? "" :
     `${n} page${n === 1 ? "" : "s"}${files > 1 ? ` from ${files} files` : ""}${selected.size ? `, ${selected.size} selected` : ""}`;
   $("#pagesRemove").disabled = !selected.size;
+  const first = order.findIndex((p) => selected.has(p.key));
+  const last = order.findLastIndex((p) => selected.has(p.key));
+  const atStart = first === -1 || last === selected.size - 1; // already the first pages, in a block
+  const atEnd = first === -1 || first === n - selected.size;
+  $("#pagesToStart").disabled = $("#pagesEarlier").disabled = atStart;
+  $("#pagesToEnd").disabled = $("#pagesLater").disabled = atEnd;
   $("#pagesUndo").disabled = !undoStack.length;
   const done = $("#pagesDone");
   done.disabled = !n || busy;
@@ -381,6 +393,13 @@ function moveSelectedBy(delta) {
   const before = order.slice(0, first).filter((p) => !selected.has(p.key)).length;
   moveSelectedTo(Math.max(0, Math.min(rest.length, before + delta)));
   cards.get(focusKey)?.scrollIntoView({ block: "nearest" });
+}
+
+function moveSelectedToEnd(toEnd) {
+  if (!selected.size) return;
+  moveSelectedTo(toEnd ? order.length : 0);
+  const keys = order.filter((p) => selected.has(p.key)).map((p) => p.key);
+  cards.get(toEnd ? keys.at(-1) : keys[0])?.scrollIntoView({ block: "nearest" });
 }
 
 function clickCard(key, e) {
