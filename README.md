@@ -1,6 +1,6 @@
 # Paraphe
 
-Fill and sign PDFs. One HTML file, offline, no ads, no account, no bloat.
+Fill, sign and combine PDFs. One HTML file, offline, no ads, no account, no bloat.
 
 *Paraphe* is French for the initials you write on each page of a contract.
 
